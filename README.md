@@ -28,6 +28,7 @@ IO/
         ├── UC-07-recommend-car-setup.md
         ├── UC-08-fix-handling-problem.md
         └── UC-09-view-dashboard.md
+    └── domain.md
 ```
 
 Autorzy: Mateusz Rabantek, Karol Wójcik, Julian Sowiński

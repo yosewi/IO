@@ -17,6 +17,7 @@ classDiagram
     class Corner
     class Stint
     class Lap
+    class Sector
     class CornerTelemetry
     class CornerDiagnostic
     class PhaseLoss
@@ -52,11 +53,11 @@ classDiagram
     class TrackWeather
     class SetupParameter
     class BaselineSetup
-    %% TODO - dokoncz
     class CoachingFeedback
-    class SetupRecomendation
+    class SetupRecommendation
     class SetupRule
     class DriveTechiniqueDocument
+    class ChatSession
 
     Session --> "1" Track : odbywa sie na
     Track "1" *-- "1..*" Corner : sklada sie z
@@ -93,5 +94,18 @@ classDiagram
     CarSetup "1" *-- "1..*" SetupParameter : sklada sie z
     BaselineSetup --> "1" Car : dla auta
     BaselineSetup --> "1" Track : na tor
-    BaselineSetup --> "1" TrackWeather : na tor
-```mermaid
+    BaselineSetup --> "1" TrackWeather
+    Driver "1" --> "0..*" CoachingFeedback
+    CoachingFeedback --> "0..1" Stint
+    Driver "1" --> "0..*" ChatSession
+    ChatSession "1" --> "0..*" CoachingFeedback
+    CoachingFeedback "1" *-- "0..1" SetupRecommendation
+    SetupRecommendation "1" --> "1" SetupRule
+    CoachingFeedback "1" --> "0..*" DriveTechiniqueDocument
+    BaselineSetup --|> CarSetup
+    Track "1" --> "3" Sector : dzieli sie na
+    Sector "1" --> "1..*" Corner
+    SetupRecommendation "0..*" --> "0..1" HandlingObservation
+    SetupRecommendation "0..*" --> "0..1" CarSetup
+    CoachingFeedback "0..*" --> "0..*" RecurringMistake
+```
