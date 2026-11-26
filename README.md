@@ -8,6 +8,8 @@ Wymagania: [requirements.md](docs/requirements.md)
 
 Przypadki użycia: [use-cases](docs/use-cases/README.md)
 
+Model domenowy: [domain.md](docs/domain.md)
+
 ## Struktura
 
 ```
