@@ -2,26 +2,7 @@
 
 Diagram przedstawia cykl życia pojedynczego okrążenia `Lap`  - od momentu przekroczenia linii startu aż po udostępnienie przetworzonych danych do analizy albo oznaczenie okrążenia jako nieważnego.
 
-```plantuml
-@startuml
-[*] --> Nagrywane : przecięcie linii startu
-
-state Nagrywane
-state Zarejestrowane
-state Przetwarzane
-state Gotowe
-state Nieważne
-
-Nagrywane --> Nieważne : zjazd do pit lane, wyjście z sesji lub utrata połączenia
-Nagrywane --> Zarejestrowane : przecięcie linii mety
-Zarejestrowane --> Przetwarzane : zakończenie stintu lub sesji
-Przetwarzane --> Gotowe : zakończenie przetwarzania [dane kompletne]
-Przetwarzane --> Nieważne : błąd przetwarzania [dane niekompletne]
-
-Gotowe --> [*]
-Nieważne --> [*]
-@enduml
-```
+![Diagram stanów okrążenia](https://www.plantuml.com/plantuml/svg/TP6nJWCn38RtF8LdH5-00NLZGynK7ToUXNpD9L7YABgC21u2yIgClVSYeLVbT2fJ5Fltv_zFja7GInoqsjtjORDvX6TyysD2G_00pcSwyldho0IQ3JDSv4gLKwXfv_ihUkefYBUBuak1I4AVM-d9YarqXJ0bd7vAKxNTnKbh52Uvnzn1Py6nW2wAUqXZFtrNPna2XPv1nmD4yIW8paxlvyzZ9iEueZQF_uOSI4QrqjNHPPBg2Kzs-lXRGX24ZSJguU96BSLrUWwzddDDnWYxhgfFTd2QnD2-KMuzog66x6uY2df1KVFk2YZ_h1haMjcIwUAWVm40)
 
 ---
 
