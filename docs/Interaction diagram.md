@@ -1,8 +1,8 @@
 # Diagram sekwencji — UC-02 Porównanie dwóch okrążeń
 
-Diagram pokazuje realizację przypadku użycia [UC-02](use-cases/UC-02-compare-laps.md) w module Coaching: gracz prosi w czacie o porównanie dwóch okrążeń, model językowy zleca wywołanie narzędzia `compare_laps`, a narzędzie pobiera porównanie z modułu analizy.
+Diagram pokazuje realizację przypadku użycia [UC-02](use-cases/UC-02-compare-laps.md) przez czat z asystentem AI (FR-02, FR-05): gracz prosi o porównanie dwóch okrążeń, model językowy zleca wywołanie narzędzia porównania, a narzędzie pobiera wynik z modułu analizy.
 
-![Diagram sekwencji UC-02](https://www.plantuml.com/plantuml/svg/RPE_JiCm4CPtFyMf4qYjX93QeGCggX0B58OYHdHDBEhMjIF78OedL57n0YnL7wChMvCNuKdm7nfIjHcYsBxxxlVTEODKezBPWXEYcUOKdeQTYqluUV-2HwbssroWO1JYVBUDfY3dgbnLtxJwW1mYWn6ZX62afO9RXP4XYHLZ4KjGQ6WD3UeMO0h3AUh3etiPKmwpScsAkSmB7-Nt3iD6g4ovZeqbYEJ27j4NZadgmyTIyYFHh5e22kJC1Crh-rsaB2N4yq7doiFqQtEpsfEpsGK6FMU8lQ6cWPkujqlqV3QpqAubROXHK4Wr4pfh0sUsaI3sl2GOxDJrdejSLajRhkdZhDk6tlb_1MUfVp82kOQ76XJ1LhCCit9bv-0Gx23WrJb40lPnGavmR_-qtn1RkwrxvNRt2syXSDrXClHeB9N21yNqT78et_0ks1oI-ZeXeJobC6BK2DV3vWHuDe4eYqqHEdjApYrlb9AAK14VZISKgmU1HvCOArfjoa-GSI9pHjsmWeIDy9VaJuCrYG7vH49UpB3QM4n7EgcMja96IACB_i8CB9RxeNu1)
+![Diagram sekwencji UC-02](https://www.plantuml.com/plantuml/svg/TLExRi8m5Dtz5LTChGHILGa6XeesGvU-1ghEbzWg1cD7YTF8cIfKr1_eWlWCLZQI7-cNr7OW3OLcoCC-FlUSSsy6YSPOfpD1YEPQC7WEEXUNyFt-1KygtgupYP8peDbs7Ov1JUDYKMvO-G4PX3c6d162eLOntCOOvYIoP3pa4KeDhI17tG9C81YZFjowLvG9c1JBt4nLPZpAhnt27Z3EYoNDhOAeLeCD6VxWK2bnH9-MSq29WkSL-xLzDmbF2F5AeNFbPVLhcvEQrXdk0eUUiyRVKBFA0N5tTz0hjIUDTk6qWQ9aa6WkTTe6mMsa8FVAIMMrKzTxCPagvxPSrCYt4UnPjmszyzzYpjrfbLXZKMXuRApdeDchWWHdxc7RanAmbwDobFii_g7rsDfw7PnRtNzuFvMoEum2DRFnyqH93wBizE6gV2C8oQVDlX8c4lR7XzqiDzBOsTCUU8heffmN2zhVOPb36i8aFMfOLR5k3HxrPXYpSbLyWgAHoZXpxQieBCAFpOw37umZYf62p4omNDbUkdQEhA8bJGbfHE57Q61bkP_j1m00)
 
 ```plantuml
 @startuml
@@ -12,25 +12,25 @@ title UC-02 — Porównanie dwóch okrążeń w czacie
 actor Gracz
 participant "Czat" as Chat
 participant "Model językowy" as Model
-participant "Narzędzie compare_laps" as Tool
+participant "Narzędzie porównania okrążeń" as Tool
 participant "Moduł analizy" as Analysis
 
 Gracz -> Chat: Porównaj okrążenie 5 i 6
 activate Chat
 
 Chat -> Model: Pytanie, dane stintu, lista narzędzi
-Model --> Chat: Wywołaj compare_laps(5, 6)
+Model --> Chat: Wywołaj porównanie okrążeń (5, 6)
 
-Chat -> Tool: compare_laps(5, 6)
+Chat -> Tool: Porównaj okrążenia (5, 6)
 
-alt Okrążenia istnieją w stincie gracza
+alt Okrążenia z tego samego toru
     Tool -> Analysis: Porównaj okrążenia
     activate Analysis
     Analysis --> Tool: LapComparison
     deactivate Analysis
     Tool --> Chat: Wynik porównania
-else Nieznane okrążenie lub cudzy stint
-    Tool --> Chat: ToolError
+else Okrążenia z różnych torów
+    Tool --> Chat: Błąd: różne tory
 end
 
 Chat -> Model: Wynik narzędzia
@@ -43,21 +43,21 @@ deactivate Chat
 
 ### Uczestnicy
 
-| Uczestnik | Odpowiedzialność | Klasa w kodzie |
-|-----------|------------------|----------------|
-| Gracz | Zadaje pytanie w czacie | — |
-| Czat | Przekazuje pytanie do modelu, wykonuje zlecone narzędzia, zwraca odpowiedź | `StintChatSession` (z `FunctionInvokingChatClient`) |
-| Model językowy | Decyduje, które narzędzie wywołać, i pisze odpowiedź | `IChatClient` |
-| Narzędzie `compare_laps` | Sprawdza okrążenia gracza i zwraca wynik porównania | `DataTools` |
-| Moduł analizy | Porównuje dwa okrążenia | `IAnalysisModule` (obecnie atrapa) |
+| Uczestnik | Odpowiedzialność | Powiązanie z modelem domenowym |
+|-----------|------------------|--------------------------------|
+| Gracz | Zadaje pytanie w czacie | `Driver` |
+| Czat | Przekazuje pytanie do modelu, wykonuje zlecone narzędzia, zwraca odpowiedź | `ChatSession` |
+| Model językowy | Decyduje, które narzędzie wywołać, i pisze odpowiedź | — |
+| Narzędzie porównania okrążeń | Sprawdza wybrane okrążenia i zwraca wynik porównania | — |
+| Moduł analizy | Porównuje dwa okrążenia zakręt po zakręcie | `Lap`, `CornerTelemetry`, `LapComparison` |
 
 ### Jak odczytać scenariusz
 
 1. Gracz prosi w czacie o porównanie okrążeń 5 i 6.
-2. Czat przekazuje pytanie modelowi, a model zleca wywołanie `compare_laps`.
-3. Jeśli okrążenia istnieją w stincie gracza, narzędzie pobiera porównanie z modułu analizy i zwraca wynik.
-4. Jeśli okrążenia nie ma albo stint należy do kogoś innego, narzędzie zwraca `ToolError`.
-5. Model na podstawie wyniku pisze odpowiedź: wyniki porównania albo wyjaśnienie błędu.
+2. Czat przekazuje pytanie modelowi, a model zleca wywołanie narzędzia porównania okrążeń.
+3. Jeśli okrążenia są z tego samego toru, narzędzie pobiera porównanie z modułu analizy i zwraca wynik.
+4. Jeśli okrążenia są z różnych torów (scenariusz alternatywny 1b z UC-02), narzędzie zwraca błąd.
+5. Model na podstawie wyniku pisze odpowiedź: wyniki porównania albo wyjaśnienie, dlaczego porównanie nie jest możliwe.
 
 ---
 
@@ -65,25 +65,25 @@ deactivate Chat
 
 ### 1. Skąd narzędzie wie, czyje okrążenia porównuje?
 
-**Problem:** Model sam generuje argumenty narzędzia. Gdyby podawał też identyfikator kierowcy, mógłby sięgnąć po cudze dane.
+**Problem:** Model językowy sam generuje argumenty narzędzia. Gdyby podawał też identyfikator gracza, mógłby przez pomyłkę sięgnąć po okrążenia innego gracza.
 
-**Alternatywy:** Model podaje `driverId` i `stintId` albo tylko numery okrążeń, a resztę narzędzie bierze z kontekstu sesji.
+**Alternatywy:** Model podaje identyfikator gracza i sesji razem z numerami okrążeń albo podaje tylko numery okrążeń, a gracza i stint narzędzie bierze z bieżącej rozmowy.
 
-**Wybór:** Model podaje tylko numery okrążeń. Kierowca i stint pochodzą z kontekstu sesji czatu (`ToolContext`, decyzja D4).
+**Wybór:** Model podaje tylko numery okrążeń. Gracz i stint pochodzą z bieżącej rozmowy (`ChatSession` należy do jednego `Driver`).
 
-**Uzasadnienie i konsekwencje:** Model nie widzi identyfikatora kierowcy, więc nie może go podmienić. Konsekwencja: każda sesja czatu musi mieć własny kontekst.
+**Uzasadnienie i konsekwencje:** Model nie widzi identyfikatora gracza, więc nie może go podmienić, a narzędzie zawsze działa na danych właściciela rozmowy. Konsekwencja: każda rozmowa musi być powiązana z graczem i stintem, o który pyta.
 
 ---
 
 ### 2. Jak zgłaszać błąd narzędzia?
 
-**Problem:** Gracz może zapytać o okrążenie, którego nie ma (scenariusz alternatywny).
+**Problem:** Gracz może poprosić o porównanie okrążeń z różnych torów (scenariusz 1b) albo o okrążenie, które nie istnieje.
 
 **Alternatywy:** Rzucić wyjątek i przerwać odpowiedź albo zwrócić błąd jako zwykły wynik narzędzia.
 
-**Wybór:** Błąd jako zwykły wynik (`ToolError`). Nieznane okrążenie i cudzy stint dają ten sam błąd.
+**Wybór:** Błąd jako zwykły wynik narzędzia, przekazywany z powrotem do modelu.
 
-**Uzasadnienie i konsekwencje:** Model może poprawić wywołanie albo wyjaśnić graczowi problem, a rozmowa trwa dalej. Ten sam błąd nie zdradza, czy cudzy stint istnieje. Konsekwencja: treść odpowiedzi zależy od modelu, więc trzeba ją sprawdzać w ewaluacji czatu.
+**Uzasadnienie i konsekwencje:** Model może poprawić wywołanie albo wyjaśnić graczowi problem własnymi słowami, a rozmowa trwa dalej. Konsekwencja: treść odpowiedzi zależy od modelu, więc trzeba sprawdzać, czy poprawnie przekazuje błąd graczowi.
 
 ---
 
@@ -91,8 +91,8 @@ deactivate Chat
 
 **Problem:** Dane do porównania trzeba dostarczyć modelowi. Można to zrobić z góry albo na żądanie.
 
-**Alternatywy:** Czat sam dołącza porównania okrążeń do każdego pytania (push) albo model wywołuje narzędzie, gdy uzna to za potrzebne (pull).
+**Alternatywy:** Czat sam dołącza porównania okrążeń do każdego pytania albo model wywołuje narzędzie, gdy uzna to za potrzebne.
 
-**Wybór:** Pull: model sam wywołuje `compare_laps`.
+**Wybór:** Model sam wywołuje narzędzie porównania okrążeń.
 
-**Uzasadnienie i konsekwencje:** Do modelu trafiają tylko dane potrzebne do danego pytania, a nie wszystkie możliwe porównania. Konsekwencja: odpowiedź trwa dłużej (dodatkowe zapytanie do modelu), a model może nie wywołać narzędzia, gdy powinien.
+**Uzasadnienie i konsekwencje:** Do modelu trafiają tylko dane potrzebne do danego pytania, a nie wszystkie możliwe porównania. Konsekwencja: odpowiedź wymaga dodatkowego zapytania do modelu, co trzeba zmieścić w limicie 10 sekund (NFR-02), a model może nie wywołać narzędzia, gdy powinien.
