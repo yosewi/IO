@@ -10,6 +10,10 @@ Przypadki użycia: [use-cases](docs/use-cases/README.md)
 
 Model domenowy: [domain.md](docs/domain.md)
 
+Diagram stanów: [state-diagram.md](docs/state-diagram.md)
+
+Diagram sekwencji: [sequence-diagram.md](docs/sequence-diagram.md)
+
 ## Struktura
 
 ```
@@ -31,6 +35,8 @@ IO/
         ├── UC-08-fix-handling-problem.md
         └── UC-09-view-dashboard.md
     └── domain.md
+    └── state-diagram.md
+    └── sequence-diagram.md
 ```
 
 Autorzy: Mateusz Rabantek, Karol Wójcik, Julian Sowiński
